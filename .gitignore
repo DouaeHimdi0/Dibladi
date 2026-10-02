@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.env
+.vscode/
+.env.*
+!.env.example
+*.lnk
+.idea/
+*.log
+hs_err_pid*
+replay_pid*
+compile_output.txt
+auth_body.json
