@@ -4,6 +4,7 @@ import { CheckCircle, Clock, XCircle, ChevronDown, ChevronUp, Package } from 'lu
 import { getOrderStats } from '../../utils/sellerHelpers'
 import { fetchVendorOrders } from '../../utils/api'
 import { API_BASE_URL } from '../../config/api'
+import { COMMISSION_PERCENT, COMMISSION_RATE, calculateCommissionAmounts } from '../../config/commission'
 
 const FILTER_TABS = [
   { id: 'all', label: 'Toutes' },
@@ -44,11 +45,24 @@ function getOrderProductTotal(order) {
 }
 
 function getOrderNetEarnings(order) {
-  return getOrderProductTotal(order) * 0.95
+  if (order.vendorAmount != null) return Number(order.vendorAmount)
+  const base = getOrderProductTotal(order)
+  const commission = order.commissionAmount ?? order.commission
+  return commission != null
+    ? base - Number(commission)
+    : calculateCommissionAmounts(base, COMMISSION_RATE).vendorAmount
 }
 
 function getOrderCommission(order) {
-  return Number(order.commission ?? getOrderProductTotal(order) * 0.05)
+  if (order.commissionAmount != null) return Number(order.commissionAmount)
+  if (order.commission != null) return Number(order.commission)
+  return calculateCommissionAmounts(getOrderProductTotal(order), COMMISSION_RATE).commission
+}
+
+function getOrderCommissionPercent(order) {
+  return order.commissionRate != null
+    ? Number(order.commissionRate) * 100
+    : COMMISSION_PERCENT
 }
 
 function StatusBadge({ statut }) {
@@ -167,11 +181,11 @@ function OrderMobileCard({ order }) {
                   <span className="font-bold text-black-text">{formatPrice(productTotal)} MAD</span>
                 </div>
                 <div className="text-red-main">
-                  <span className="font-medium">Commission plateforme (5%) : </span>
+                  <span className="font-medium">Commission plateforme ({getOrderCommissionPercent(order)} %) : </span>
                   <span className="font-bold">{formatPrice(getOrderCommission(order))} MAD</span>
                 </div>
                 <div className="rounded-lg bg-green-50 px-3 py-1.5 border border-green-200">
-                  <span className="text-green-800 text-xs font-bold uppercase tracking-wider">Montant qui vous revient : </span>
+                  <span className="text-green-800 text-xs font-bold uppercase tracking-wider">Montant à recevoir : </span>
                   <span className="font-bold text-green-700 text-base">{formatPrice(netEarnings)} MAD</span>
                 </div>
               </div>
@@ -252,11 +266,11 @@ function OrderTableRow({ order }) {
                     <span className="font-bold text-black-text">{formatPrice(productTotal)} MAD</span>
                   </div>
                   <div className="text-red-main">
-                    <span className="font-semibold">Commission plateforme (5%) : </span>
+                    <span className="font-semibold">Commission plateforme ({getOrderCommissionPercent(order)} %) : </span>
                     <span className="font-bold">{formatPrice(getOrderCommission(order))} MAD</span>
                   </div>
                   <div className="rounded-lg bg-green-50 px-3 py-1.5 border border-green-200">
-                  <span className="text-green-800 text-xs font-bold uppercase tracking-wider">Montant qui vous revient : </span>
+                  <span className="text-green-800 text-xs font-bold uppercase tracking-wider">Montant à recevoir : </span>
                     <span className="font-bold text-green-700 text-base">{formatPrice(netEarnings)} MAD</span>
                   </div>
                 </div>
@@ -285,6 +299,9 @@ function SellerOrdersSection() {
           nomClient: `${order.deliveryFirstName || ''} ${order.deliveryLastName || ''}`.trim() || 'Client',
           prix: order.totalAmount,
           commission: order.commission,
+          commissionRate: order.commissionRate,
+          commissionAmount: order.commissionAmount,
+          vendorAmount: order.vendorAmount,
           statut: order.deliveryStatus === 'IN_PROGRESS' ? 'En cours' : order.deliveryStatus === 'RECENT' ? 'En cours de livraison' : order.deliveryStatus === 'REFUSED' ? 'Refusée' : 'Livrée',
           dateCommande: order.createdAt,
           items: order.items || [], // Include items from the API response
@@ -386,7 +403,7 @@ function SellerOrdersSection() {
                     Total des gains nets vendeur
                   </p>
                   <p className="mt-1 text-sm text-green-700">
-                    {filteredOrders.length} commande{filteredOrders.length > 1 ? 's' : ''} · commission plateforme 5% déduite
+                    {filteredOrders.length} commande{filteredOrders.length > 1 ? 's' : ''} · nouvelle commission plateforme : {COMMISSION_PERCENT} %
                   </p>
                 </div>
                 <p className="text-2xl font-bold text-green-700 sm:text-3xl">

@@ -20,8 +20,8 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class OrderService {
     private static final BigDecimal DEFAULT_VENDOR_DELIVERY_FEE = BigDecimal.valueOf(40.00);
-    private static final BigDecimal COMMISSION_RATE = BigDecimal.valueOf(0.05);
 
+    private final CommissionService commissionService;
     private final OrderRepository orderRepository;
     private final OrderItemRepository orderItemRepository;
     private final DeliveryRepository deliveryRepository;
@@ -208,8 +208,12 @@ public class OrderService {
         BigDecimal fraisLivraison = BigDecimal.valueOf(40).multiply(BigDecimal.valueOf(vendorIds.size()));
         BigDecimal totalAmount = sousTotal.add(fraisLivraison);
 
+        CommissionService.CommissionBreakdown commission = commissionService.calculate(sousTotal);
         order.setTotalAmount(totalAmount);
-        order.setCommission(sousTotal.multiply(COMMISSION_RATE));
+        order.setCommissionRate(commission.rate());
+        order.setCommissionAmount(commission.commissionAmount());
+        order.setVendorAmount(commission.vendorAmount());
+        order.setCommission(commission.commissionAmount());
         orderRepository.save(order);
 
         Delivery delivery = Delivery.builder()

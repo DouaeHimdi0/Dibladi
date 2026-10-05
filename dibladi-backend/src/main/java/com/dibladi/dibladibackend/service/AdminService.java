@@ -91,6 +91,9 @@ public class AdminService {
                         o.put("status", order.getStatus() != null ? order.getStatus().name() : null);
                         o.put("totalAmount", order.getTotalAmount());
                         o.put("commission", order.getCommission());
+                        o.put("commissionRate", order.getCommissionRate());
+                        o.put("commissionAmount", order.getCommissionAmount() != null ? order.getCommissionAmount() : order.getCommission());
+                        o.put("vendorAmount", order.getVendorAmount());
                         o.put("deliveryFirstName", order.getDeliveryFirstName());
                         o.put("deliveryLastName", order.getDeliveryLastName());
                         o.put("deliveryAddress", order.getDeliveryAddress());

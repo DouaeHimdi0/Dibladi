@@ -39,6 +39,15 @@ public class Order {
     @Column(nullable = false)
     private BigDecimal commission;
 
+    @Column(name = "commission_rate", precision = 5, scale = 4)
+    private BigDecimal commissionRate;
+
+    @Column(name = "commission_amount", precision = 12, scale = 2)
+    private BigDecimal commissionAmount;
+
+    @Column(name = "vendor_amount", precision = 12, scale = 2)
+    private BigDecimal vendorAmount;
+
     @Column(nullable = false)
     private String deliveryFirstName;
 

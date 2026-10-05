@@ -7,6 +7,7 @@ import SellerOrdersSection from '../../components/vendeur/SellerOrdersSection'
 import SellerProductCard from '../../components/vendeur/SellerProductCard'
 import useAuth from '../../hooks/useAuth'
 import api, { deleteProduct, fetchCurrentVendorProfile, updateCurrentVendorProfile, uploadVendorPhoto } from '../../utils/api'
+import { COMMISSION_PERCENT } from '../../config/commission'
 
 const SETTINGS_SECTIONS = [
   { id: 'informations-personnelles', label: 'Informations personnelles' },
@@ -426,10 +427,10 @@ function SellerSettingsPage() {
                 Gestion des Stocks : Le vendeur s'engage à maintenir ses stocks à jour sur son interface. Si un produit n'est plus disponible, il doit immédiatement cocher la case "Rupture de stock" pour éviter toute commande erronée.
               </p>
               <p className="mt-3 text-sm leading-7 text-black-text">
-                Commission de la Plateforme : Dibladi prélève une commission de 5% sur chaque commande confirmée et livrée.
+                Commission de la Plateforme : Dibladi prélève une commission de {COMMISSION_PERCENT} % sur chaque commande confirmée et livrée.
               </p>
               <p className="mt-3 text-sm leading-7 text-black-text">
-                Modalités de Paiement : Les gains des ventes (après déduction de la commission de 5%) sont versés au vendeur par virement bancaire lors de chaque versement groupé de la société de livraison (virements traités du lundi au vendredi).
+                Modalités de Paiement : Les gains des ventes (après déduction de la commission de {COMMISSION_PERCENT} %) sont versés au vendeur par virement bancaire lors de chaque versement groupé de la société de livraison (virements traités du lundi au vendredi).
               </p>
               <p className="mt-3 text-sm leading-7 text-black-text">
                 Processus de Livraison : Le vendeur n'a pas de contact direct avec le service de livraison (géré entièrement par l'équipe Dibladi). Le livreur contactera directement le vendeur par téléphone pour récupérer le colis à son adresse. Le vendeur doit veiller à l'exactitude de ses coordonnées et à la disponibilité du produit.
@@ -454,10 +455,10 @@ function SellerSettingsPage() {
                 إدارة المخزون: يلتزم البائع بتحديث حالة الستوك بانتظام على واجهته؛ وفي حال نفاد المنتوج، يجب تسجيل ذلك فوراً (اختيار خانة "نفاد المخزون") لتفادي الطلبيات الخاطئة.
               </p>
               <p className="mt-3 text-sm leading-7 text-black-text">
-                عمولة المنصة: تقتطع منصة  "Dibladi" عمولة بنسبة 5% على كل طلبية مؤكدة ومسلمة للزبون.
+                عمولة المنصة: تقتطع منصة  "Dibladi" عمولة بنسبة {COMMISSION_PERCENT}% على كل طلبية مؤكدة ومسلمة للزبون.
               </p>
               <p className="mt-3 text-sm leading-7 text-black-text">
-                طريقة وأوقات الأداء: يتم تحويل مستحقات المبيعات للبائع (بعد اقتطاع عمولة 5%) مع كل دفعة مالية تتتوصل بها المنصة من شركة التوصيل (التحويلات البنكية تجرى من الاثنين إلى الجمعة).
+                طريقة وأوقات الأداء: يتم تحويل مستحقات المبيعات للبائع (بعد اقتطاع عمولة {COMMISSION_PERCENT}%) مع كل دفعة مالية تتتوصل بها المنصة من شركة التوصيل (التحويلات البنكية تجرى من الاثنين إلى الجمعة).
               </p>
               <p className="mt-3 text-sm leading-7 text-black-text">
                 نظام التوصيل: لا يتعامل البائع بشكل مباشر مع شركة التوصيل، بل تتكفل إدارة "Dibladi " بالتنسيق الكامل. سيتصل موظف التوصيل بالبائع هاتفيّاً لاستلام الطرد من عنوانه، لذا يجب التأكد من صحة العنوان ورقم الهاتف وجهوزية المنتوج.

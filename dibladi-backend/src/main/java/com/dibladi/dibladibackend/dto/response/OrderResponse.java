@@ -27,6 +27,9 @@ public class OrderResponse {
     private String status;
     private BigDecimal totalAmount;
     private BigDecimal commission;
+    private BigDecimal commissionRate;
+    private BigDecimal commissionAmount;
+    private BigDecimal vendorAmount;
     private String deliveryFirstName;
     private String deliveryLastName;
     private String deliveryAddress;
@@ -59,6 +62,9 @@ public class OrderResponse {
                 .status(order.getStatus() != null ? order.getStatus().name() : null)
                 .totalAmount(order.getTotalAmount())
                 .commission(order.getCommission())
+                .commissionRate(order.getCommissionRate())
+                .commissionAmount(order.getCommissionAmount() != null ? order.getCommissionAmount() : order.getCommission())
+                .vendorAmount(order.getVendorAmount())
                 .deliveryFirstName(order.getDeliveryFirstName())
                 .deliveryLastName(order.getDeliveryLastName())
                 .deliveryAddress(order.getDeliveryAddress())

@@ -4,6 +4,7 @@ import { Check, CheckCircle, Eye, EyeOff } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import BrandLogo from '../../components/BrandLogo'
 import { registerVendor } from '../../utils/api'
+import { COMMISSION_PERCENT } from '../../config/commission'
 
 const initialFormValues = {
   firstName: '',
@@ -568,14 +569,14 @@ function SellerSignupPage() {
     <strong className="text-lg font-bold text-black">
       Commission de la Plateforme :
     </strong>{" "}
-    Dibladi prélève une commission de 5% sur chaque commande confirmée et livrée.
+    Dibladi prélève une commission de {COMMISSION_PERCENT} % sur chaque commande confirmée et livrée.
   </p>
 
   <p className="mt-4 leading-7 text-black-text">
     <strong className="text-lg font-bold text-black">
       Modalités de Paiement :
     </strong>{" "}
-    Les gains des ventes (après déduction de la commission de 5%) sont versés au vendeur par virement bancaire lors de chaque versement groupé de la société de livraison (virements traités du lundi au vendredi).
+    Les gains des ventes (après déduction de la commission de {COMMISSION_PERCENT} %) sont versés au vendeur par virement bancaire lors de chaque versement groupé de la société de livraison (virements traités du lundi au vendredi).
   </p>
 
   <p className="mt-4 leading-7 text-black-text">
@@ -630,14 +631,14 @@ function SellerSignupPage() {
     <strong className="text-lg font-bold text-black">
       عمولة المنصة:
     </strong>{" "}
-    تقتطع منصة "Dibladi" عمولة بنسبة 5% على كل طلبية مؤكدة ومسلمة للزبون.
+    تقتطع منصة "Dibladi" عمولة بنسبة {COMMISSION_PERCENT}% على كل طلبية مؤكدة ومسلمة للزبون.
   </p>
 
   <p className="mt-4 leading-7 text-black-text">
     <strong className="text-lg font-bold text-black">
       طريقة وأوقات الأداء:
     </strong>{" "}
-    يتم تحويل مستحقات المبيعات للبائع (بعد اقتطاع عمولة 5%) مع كل دفعة مالية تتوصل بها المنصة من شركة التوصيل (التحويلات البنكية تجرى من الاثنين إلى الجمعة).
+    يتم تحويل مستحقات المبيعات للبائع (بعد اقتطاع عمولة {COMMISSION_PERCENT}%) مع كل دفعة مالية تتوصل بها المنصة من شركة التوصيل (التحويلات البنكية تجرى من الاثنين إلى الجمعة).
   </p>
 
   <p className="mt-4 leading-7 text-black-text">

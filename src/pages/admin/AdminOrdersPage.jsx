@@ -1,6 +1,7 @@
 import { Clock, CheckCircle, XCircle } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { fetchAdminOrders } from '../../utils/api'
+import { COMMISSION_PERCENT } from '../../config/commission'
 
 function StatusBadge({ status }) {
   if (status === 'En cours') return <span className="px-2 py-1 rounded text-sm bg-[#FFF0F0] text-[#FD3E3E] flex items-center gap-2"><Clock size={14}/> En cours</span>
@@ -35,7 +36,7 @@ function AdminOrdersPage() {
     return true
   })
 
-  const totalCommission = orders.reduce((s, o) => s + Number(o.commission || 0), 0)
+  const totalCommission = orders.reduce((s, o) => s + Number(o.commissionAmount ?? o.commission ?? 0), 0)
 
   return (
     <div>
@@ -62,7 +63,7 @@ function AdminOrdersPage() {
                 <th>Nom Client</th>
                 <th>Prix</th>
                 <th>Articles / vendeurs</th>
-                <th>Commission 5%</th>
+                <th>Commission ({COMMISSION_PERCENT} %)</th>
                 <th>Statut</th>
                 <th>Date</th>
               </tr>
@@ -93,7 +94,10 @@ function AdminOrdersPage() {
                         ))}
                       </div>
                     </td>
-                    <td className="py-2 text-green-600">{Number(o.commission || 0)} MAD</td>
+                    <td className="py-2 text-green-600">
+                      {Number(o.commissionAmount ?? o.commission ?? 0)} MAD
+                      {o.commissionRate != null && <div className="text-xs text-gray-text">Taux appliqué : {Number(o.commissionRate) * 100} %</div>}
+                    </td>
                     <td className="py-2"><StatusBadge status={o.status === 'PENDING' ? 'En cours' : o.status === 'DELIVERED' ? 'Livrée' : o.status === 'CANCELLED' ? 'Refusée' : 'En cours'} /></td>
                     <td className="py-2">{o.createdAt ? new Date(o.createdAt).toLocaleDateString('fr-FR') : '—'}</td>
                   </tr>

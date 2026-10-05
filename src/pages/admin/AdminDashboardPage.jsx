@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Users, UserCheck, ShoppingBag, TrendingUp, Package, Boxes, CircleDollarSign } from 'lucide-react'
 import { fetchAdminDashboard } from '../../utils/api'
+import { COMMISSION_PERCENT } from '../../config/commission'
 
 function StatCard({ icon: Icon, value, label }) {
   return (
@@ -104,7 +105,7 @@ function AdminDashboardPage() {
               <th className="pb-2">N° Commande</th>
               <th className="pb-2">Vendeur</th>
               <th className="pb-2">Prix</th>
-              <th className="pb-2">Commission (5%)</th>
+              <th className="pb-2">Commission ({COMMISSION_PERCENT} %)</th>
               <th className="pb-2">Date</th>
             </tr>
           </thead>
@@ -114,7 +115,10 @@ function AdminDashboardPage() {
                 <td className="py-2">{o.orderNumber || o.id}</td>
                 <td className="py-2">{o.client?.firstName || '—'}</td>
                 <td className="py-2">{Number(o.totalAmount || 0)} MAD</td>
-                <td className="py-2 text-green-600">{Number(o.commission || 0)} MAD</td>
+                <td className="py-2 text-green-600">
+                  {Number(o.commissionAmount ?? o.commission ?? 0)} MAD
+                  {o.commissionRate != null && <div className="text-xs text-gray-text">Taux appliqué : {Number(o.commissionRate) * 100} %</div>}
+                </td>
                 <td className="py-2">{o.createdAt ? new Date(o.createdAt).toLocaleDateString('fr-FR') : '—'}</td>
               </tr>
             ))}
