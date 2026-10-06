@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   ChevronDown,
@@ -183,6 +183,9 @@ function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const categoryNavRef = useRef(null)
   const categoryScrollRef = useRef(null)
+  const categoryButtonRefs = useRef({})
+  const categorySubmenuRef = useRef(null)
+  const [submenuLeft, setSubmenuLeft] = useState(0)
   const mobileMenuRef = useRef(null)
   const mobileMenuButtonRef = useRef(null)
   const headerRef = useRef(null)
@@ -305,6 +308,30 @@ function Header() {
     return () => {
       document.removeEventListener('keydown', handleKeyDown)
     }
+  }, [])
+
+  useLayoutEffect(() => {
+    if (openCategoryId == null) return
+
+    const nav = categoryNavRef.current
+    const button = categoryButtonRefs.current[openCategoryId]
+    const submenu = categorySubmenuRef.current
+    if (!nav || !button || !submenu) return
+
+    const navRect = nav.getBoundingClientRect()
+    const buttonRect = button.getBoundingClientRect()
+    const submenuWidth = submenu.getBoundingClientRect().width
+    const maxLeft = Math.max(0, nav.clientWidth - submenuWidth)
+    setSubmenuLeft(Math.max(0, Math.min(buttonRect.left - navRect.left, maxLeft)))
+  }, [openCategoryId])
+
+  useEffect(() => {
+    function handleResize() {
+      setOpenCategoryId(null)
+    }
+
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
   }, [])
 
   useEffect(() => {
@@ -610,28 +637,33 @@ function Header() {
       </div>
 
       <div
-        ref={categoryNavRef}
-        onMouseLeave={(event) => {
-          if (window.matchMedia('(min-width: 1024px)').matches && !event.currentTarget.contains(event.relatedTarget)) {
-            setOpenCategoryId(null)
-          }
-        }}
         className="relative z-20 w-full border-t border-gray-border bg-white"
       >
-        <nav className="relative mx-auto w-full max-w-screen-xl overflow-visible px-3 sm:px-4" aria-label="Catégories">
-          <div ref={categoryScrollRef} className="hide-scrollbar flex min-w-0 flex-nowrap items-center gap-1 overflow-x-auto overflow-y-visible py-1 lg:justify-center">
+        <nav ref={categoryNavRef} className="relative mx-auto w-full max-w-screen-xl overflow-visible px-3 sm:px-4" aria-label="Catégories">
+          <div ref={categoryScrollRef} onScroll={() => setOpenCategoryId(null)} className="hide-scrollbar flex min-w-0 flex-nowrap items-center gap-1 overflow-x-auto overflow-y-visible py-1 lg:justify-center">
             {!categoriesLoading && activeCategories.map((category) => {
               const isOpen = openCategoryId === category.id
               const submenuId = `category-submenu-${category.id}`
               return (
                 <button
                   key={category.id}
+                  ref={(element) => { categoryButtonRefs.current[category.id] = element }}
                   type="button"
-                  onMouseEnter={() => { if (window.matchMedia('(min-width: 1024px)').matches) setOpenCategoryId(category.id) }}
-                  onClick={() => setOpenCategoryId((current) => current === category.id ? null : category.id)}
+                  onClick={(event) => {
+                    const opening = openCategoryId !== category.id
+                    if (opening) {
+                      const navRect = categoryNavRef.current.getBoundingClientRect()
+                      const buttonRect = event.currentTarget.getBoundingClientRect()
+                      const submenuWidth = categorySubmenuRef.current?.getBoundingClientRect().width || 256
+                      const maxLeft = Math.max(0, categoryNavRef.current.clientWidth - submenuWidth)
+                      setSubmenuLeft(Math.max(0, Math.min(buttonRect.left - navRect.left, maxLeft)))
+                    }
+                    setOpenCategoryId(opening ? category.id : null)
+                  }}
                   className={`inline-flex min-h-11 shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-main xl:px-4 xl:text-[15px] ${activeCategory === category.name || location.pathname === `/categorie-parent/${category.slug}` ? 'bg-red-light text-red-main' : 'text-gray-900 hover:bg-red-light hover:text-red-main'}`}
                   aria-expanded={isOpen}
                   aria-controls={submenuId}
+                  aria-haspopup="true"
                 >
                   {category.name}
                   <ChevronDown size={14} className={`shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
@@ -645,7 +677,7 @@ function Header() {
             if (!category) return null
             const submenuId = `category-submenu-${category.id}`
             return (
-              <div id={submenuId} className="absolute left-0 right-0 top-full z-50 max-h-[min(70vh,28rem)] overflow-y-auto rounded-b-lg border-t-[3px] border-red-main bg-white py-2 shadow-[0_12px_30px_rgba(0,0,0,0.2)] sm:left-4 sm:right-4 lg:left-0 lg:right-auto lg:min-w-64">
+              <div ref={categorySubmenuRef} id={submenuId} style={{ '--submenu-left': `${submenuLeft}px` }} className="absolute left-0 right-0 top-full z-50 max-h-[min(70vh,28rem)] overflow-y-auto rounded-b-lg border-t-[3px] border-red-main bg-white py-2 shadow-[0_12px_30px_rgba(0,0,0,0.2)] sm:left-4 sm:right-4 lg:left-[var(--submenu-left)] lg:right-auto lg:min-w-64 lg:max-w-[min(24rem,calc(100vw-2rem))]">
                 <Link to={`/categorie-parent/${category.slug}`} onClick={() => setOpenCategoryId(null)} className="flex min-h-11 items-center px-5 py-3 text-sm font-semibold text-red-main hover:bg-red-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-main">Toutes les catégories</Link>
                 {category.subcategories.map((subcategory) => (
                   <Link key={subcategory.id} to={`/categorie/${subcategory.slug}`} onClick={() => setOpenCategoryId(null)} className="flex min-h-11 items-center px-5 py-3 text-sm text-gray-text hover:bg-red-light hover:text-red-main focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-main">{subcategory.name}</Link>
