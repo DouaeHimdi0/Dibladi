@@ -28,6 +28,9 @@ public class SearchServiceImpl implements SearchService {
         // 1. Products
         var products = productRepository.searchProducts(query, PageRequest.of(0, 5))
                 .stream()
+                .filter(p -> p.getVendor() == null || p.getVendor().getUser() == null
+                        || p.getVendor().getUser().getStatus()
+                        == com.dibladi.dibladibackend.enums.AccountStatus.ACTIVE)
                 .map(p -> Map.of(
                         "id", p.getId(),
                         "name", p.getName(),
@@ -52,6 +55,8 @@ public class SearchServiceImpl implements SearchService {
         // 3. Vendors
         var vendors = vendorRepository.findByShopNameContainingIgnoreCaseAndIsApprovedTrue(query)
                 .stream()
+                .filter(v -> v.getUser() != null && v.getUser().getStatus()
+                        == com.dibladi.dibladibackend.enums.AccountStatus.ACTIVE)
                 .limit(3)
                 .map(v -> Map.of(
                         "id", v.getId(),

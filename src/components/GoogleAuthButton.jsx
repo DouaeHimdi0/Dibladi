@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useGoogleLogin } from '@react-oauth/google'
 import { Loader2 } from 'lucide-react'
+import { loginWithGoogle } from '../utils/api'
 
 function GoogleLogo() {
   return (
@@ -25,26 +26,6 @@ function GoogleLogo() {
   )
 }
 
-async function fetchGoogleUserInfo(accessToken) {
-  const response = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-  })
-
-  if (!response.ok) {
-    throw new Error('Impossible de récupérer les informations du compte Google.')
-  }
-
-  const data = await response.json()
-
-  return {
-    email: data.email,
-    name: data.name ?? '',
-    picture: data.picture ?? '',
-  }
-}
-
 function GoogleAuthButton({ onGoogleSuccess, disabled = false }) {
   const [isLoading, setIsLoading] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
@@ -55,14 +36,11 @@ function GoogleAuthButton({ onGoogleSuccess, disabled = false }) {
       setIsLoading(true)
       setErrorMessage('')
 
-      // NOTE: ceci est une vraie intégration Google OAuth (popup natif 'Choose an account').
-      // La création/vérification du compte côté serveur sera branchée une fois le backend
-      // Spring Boot prêt (validation du token, création utilisateur en base, émission du JWT DiblaDi).
       try {
-        const userData = await fetchGoogleUserInfo(tokenResponse.access_token)
-        onGoogleSuccess(userData)
-      } catch {
-        setErrorMessage('Impossible de récupérer vos informations Google. Veuillez réessayer.')
+        const { data } = await loginWithGoogle(tokenResponse.access_token)
+        onGoogleSuccess(data)
+      } catch (error) {
+        setErrorMessage(error.response?.data?.error || 'Impossible de vous connecter avec Google. Veuillez réessayer.')
       } finally {
         setIsLoading(false)
       }

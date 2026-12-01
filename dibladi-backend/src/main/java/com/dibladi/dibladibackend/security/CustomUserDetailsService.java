@@ -1,6 +1,7 @@
 package com.dibladi.dibladibackend.security;
 
 import com.dibladi.dibladibackend.repository.UserRepository;
+import com.dibladi.dibladibackend.enums.AccountStatus;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -26,7 +27,7 @@ public class CustomUserDetailsService implements UserDetailsService {
                         .accountExpired(false)
                         .accountLocked(false)
                         .credentialsExpired(false)
-                        .disabled(false)
+                        .disabled(user.getStatus() != AccountStatus.ACTIVE)
                         .build())
                 .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
     }

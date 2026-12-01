@@ -201,6 +201,10 @@ public class AdminService {
 
                     return com.dibladi.dibladibackend.dto.response.ClientSummaryResponse.builder()
                             .id(client.getId())
+                            .userId(client.getUser() != null ? client.getUser().getId() : null)
+                            .status(client.getUser() != null && client.getUser().getStatus() != null
+                                    ? client.getUser().getStatus().name() : "ACTIVE")
+                            .statusReason(client.getUser() != null ? client.getUser().getStatusReason() : null)
                             .firstName(firstNonBlank(client.getFirstName(), latestOrder != null ? latestOrder.getDeliveryFirstName() : null))
                             .lastName(firstNonBlank(client.getLastName(), latestOrder != null ? latestOrder.getDeliveryLastName() : null))
                             .fullName(fullName)

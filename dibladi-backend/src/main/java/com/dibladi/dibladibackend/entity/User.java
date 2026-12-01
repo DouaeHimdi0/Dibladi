@@ -1,6 +1,7 @@
 package com.dibladi.dibladibackend.entity;
 
 import com.dibladi.dibladibackend.enums.UserRole;
+import com.dibladi.dibladibackend.enums.AccountStatus;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -29,6 +30,16 @@ public class User {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private UserRole role;
+
+    @Builder.Default
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 16)
+    private AccountStatus status = AccountStatus.ACTIVE;
+
+    @Column(length = 1000)
+    private String statusReason;
+
+    private LocalDateTime statusChangedAt;
 
     @CreationTimestamp
     @Column(nullable = false, updatable = false)

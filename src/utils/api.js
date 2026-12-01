@@ -2,6 +2,12 @@ import axios from 'axios'
 import { API_BASE_URL } from '../config/api'
 
 const AUTH_STORAGE_KEY = 'dibladi_auth'
+const PUBLIC_AUTH_PATHS = new Set([
+  '/api/auth/login',
+  '/api/auth/google',
+  '/api/auth/forgot-password',
+  '/api/auth/reset-password',
+])
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -24,7 +30,8 @@ api.interceptors.request.use(
         // ignore malformed auth payload
       }
     }
-    if (token) {
+    const requestPath = config.url?.split('?')[0]
+    if (token && !PUBLIC_AUTH_PATHS.has(requestPath)) {
       config.headers.Authorization = `Bearer ${token}`
     }
     return config
@@ -44,6 +51,9 @@ export const fetchProductById = (id) => api.get(`/api/products/${id}`)
 export const updateProduct = (id, payload) => api.put(`/api/products/${id}`, payload)
 export const deleteProduct = (id) => api.delete(`/api/products/${id}`)
 export const login = (credentials) => api.post('/api/auth/login', credentials)
+export const loginWithGoogle = (accessToken) => api.post('/api/auth/google', { accessToken })
+export const requestPasswordReset = (email) => api.post('/api/auth/forgot-password', { email })
+export const resetPassword = (token, password) => api.post('/api/auth/reset-password', { token, password })
 export const registerClient = (payload) => api.post('/api/auth/register/client', payload)
 export const registerVendor = (payload) => api.post('/api/auth/register/vendor', payload)
 export const uploadVendorPhoto = (formData) =>
@@ -61,6 +71,9 @@ export const uploadCategoryImage = (formData) =>
 export const fetchAdminDashboard = () => api.get('/api/admin/dashboard')
 export const fetchAdminVendors = () => api.get('/api/admin/vendors')
 export const fetchAdminClients = () => api.get('/api/admin/clients')
+export const suspendAdminUser = (id, reason) => api.patch(`/api/admin/users/${id}/suspend`, { reason })
+export const reactivateAdminUser = (id) => api.patch(`/api/admin/users/${id}/reactivate`)
+export const deleteAdminUser = (id) => api.delete(`/api/admin/users/${id}`)
 export const fetchAdminOrders = () => api.get('/api/admin/orders')
 export const fetchAdminDeliveries = () => api.get('/api/admin/deliveries')
 export const updateAdminDeliveryStatus = (id, status) => api.put(`/api/admin/deliveries/${id}/status`, { status })
@@ -97,4 +110,3 @@ export const createProductVariant = (productId, data) =>
 
 export { AUTH_STORAGE_KEY }
 export default api
-

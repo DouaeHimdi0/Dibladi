@@ -45,6 +45,9 @@ cd dibladi-backend
 
 ### Auth
 - `POST /api/auth/login` : connexion utilisateur
+- `POST /api/auth/google` : vérification du jeton Google et connexion
+- `POST /api/auth/forgot-password` : demande de réinitialisation (réponse neutre)
+- `POST /api/auth/reset-password` : définition d'un nouveau mot de passe via un jeton
 - `POST /api/auth/register/client` : inscription client
 - `POST /api/auth/register/vendor` : demande inscription vendeur
 - `POST /api/auth/refresh` : rafraîchissement de token
@@ -52,6 +55,10 @@ cd dibladi-backend
 ### Admin
 - `GET /api/admin/stats`
 - `GET /api/admin/vendors`
+- `GET /api/admin/clients`
+- `PATCH /api/admin/users/{id}/suspend` : suspendre un compte avec un motif
+- `PATCH /api/admin/users/{id}/reactivate` : réactiver un compte suspendu
+- `DELETE /api/admin/users/{id}` : supprimer logiquement un compte
 - `PUT /api/admin/vendors/{id}/score`
 - `GET /api/admin/orders`
 - `GET /api/admin/deliveries`
@@ -80,6 +87,8 @@ cd dibladi-backend
 - JWT pour l'authentification stateless
 - BCrypt pour le hash des mots de passe
 - Spring Security pour protéger les routes
+- Statuts `ACTIVE`, `SUSPENDED` et `DELETED` vérifiés à la connexion et à chaque requête JWT
+- Jetons de réinitialisation à usage unique, stockés sous forme de hash et expirant après 30 minutes
 - CORS autorisant `http://localhost:5173`
 
 ## Base de données

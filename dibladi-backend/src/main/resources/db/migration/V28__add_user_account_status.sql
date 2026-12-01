@@ -1,0 +1,4 @@
+ALTER TABLE users
+    ADD COLUMN status VARCHAR(16) NOT NULL DEFAULT 'ACTIVE',
+    ADD COLUMN status_reason VARCHAR(1000) NULL,
+    ADD COLUMN status_changed_at DATETIME NULL;

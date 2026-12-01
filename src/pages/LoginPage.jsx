@@ -25,9 +25,13 @@ function LoginPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
 
-  function handleGoogleSuccess(userData) {
-    login(userData, USER_ROLES.CLIENT)
-    navigate('/', { replace: true })
+  function handleGoogleSuccess(authData) {
+    login(
+      { email: authData.email, name: authData.email?.split('@')[0] },
+      authData.role || USER_ROLES.CLIENT,
+      authData.token,
+    )
+    redirectByRole(authData.role)
   }
 
   function validateForm() {
@@ -88,11 +92,10 @@ function LoginPage() {
       )
       redirectByRole(data.role)
     } catch (error) {
-      if (error.response?.status === 401) {
-        setErrors({ form: 'Email ou mot de passe incorrect' })
-      } else {
-        setErrors({ form: 'Email ou mot de passe incorrect' })
-      }
+      const accountStatusMessage = error.response?.status === 403
+        ? error.response?.data?.error || error.response?.data?.detail
+        : null
+      setErrors({ form: accountStatusMessage || 'Email ou mot de passe incorrect' })
     } finally {
       setLoading(false)
     }
@@ -158,6 +161,14 @@ function LoginPage() {
                 </div>
                 {errors.password && <p className="mt-1 text-xs text-red-main">{errors.password}</p>}
               </label>
+              <div className="-mt-3 text-right">
+                <Link
+                  to="/forgot-password"
+                  className="text-sm font-medium text-red-main transition-colors duration-200 hover:text-red-dark"
+                >
+                  Mot de passe oublié ?
+                </Link>
+              </div>
 
               {errors.form && <p className="text-xs text-red-main">{errors.form}</p>}
 

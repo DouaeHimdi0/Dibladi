@@ -66,19 +66,19 @@ public class Order {
     @Column(nullable = false)
     private String deliveryPhone;
 
-    @Column(name = "customer_full_name")
+    @Column(name = "customer_full_name", length = 200)
     private String customerFullName;
 
     @Column(name = "customer_email")
     private String customerEmail;
 
-    @Column(name = "customer_phone")
+    @Column(name = "customer_phone", length = 50)
     private String customerPhone;
 
-    @Column(name = "customer_address")
+    @Column(name = "customer_address", columnDefinition = "TEXT")
     private String customerAddress;
 
-    @Column(name = "customer_city")
+    @Column(name = "customer_city", length = 100)
     private String customerCity;
 
     @CreationTimestamp

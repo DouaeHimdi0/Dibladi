@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { fetchAdminClients } from '../../utils/api'
+import AdminUserStatusActions, { AccountStatusBadge } from '../../components/admin/AdminUserStatusActions'
 
 function AdminClientsPage() {
   const [clients, setClients] = useState([])
@@ -37,6 +38,8 @@ function AdminClientsPage() {
               <th className="py-2 px-3">Adresse</th>
               <th className="py-2 px-3">Ville</th>
               <th className="py-2 px-3">Commandes</th>
+              <th className="py-2 px-3">Statut</th>
+              <th className="py-2 px-3">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -49,6 +52,17 @@ function AdminClientsPage() {
                 <td className="py-3 px-3">{client.address || 'Non renseigné'}</td>
                 <td className="py-3 px-3">{client.city || 'Non renseigné'}</td>
                 <td className="py-3 px-3 font-medium">{client.ordersCount ?? 0}</td>
+                <td className="py-3 px-3" title={client.statusReason || undefined}>
+                  <AccountStatusBadge status={client.status} />
+                </td>
+                <td className="py-3 px-3">
+                  <AdminUserStatusActions
+                    userId={client.userId}
+                    status={client.status}
+                    onStatusChanged={(status) => setClients((current) => current.map((item) =>
+                      item.id === client.id ? { ...item, status, statusReason: null } : item))}
+                  />
+                </td>
               </tr>
             ))}
           </tbody>

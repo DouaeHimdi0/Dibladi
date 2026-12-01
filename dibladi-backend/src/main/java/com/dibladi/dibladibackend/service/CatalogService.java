@@ -47,6 +47,12 @@ public class CatalogService {
         } else {
             products = productRepository.findAll();
         }
+        products = products.stream()
+                .filter(product -> Boolean.TRUE.equals(product.getIsActive()))
+                .filter(product -> product.getVendor() == null || product.getVendor().getUser() == null
+                        || product.getVendor().getUser().getStatus()
+                        == com.dibladi.dibladibackend.enums.AccountStatus.ACTIVE)
+                .toList();
 
         List<Long> productIds = products.stream().map(Product::getId).toList();
         Map<Long, long[]> variantCountsByProductId = new HashMap<>();
@@ -88,6 +94,12 @@ public class CatalogService {
     public ProductResponse getProduct(Long id) {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Product not found"));
+        if (!Boolean.TRUE.equals(product.getIsActive())
+                || (product.getVendor() != null && product.getVendor().getUser() != null
+                && product.getVendor().getUser().getStatus()
+                != com.dibladi.dibladibackend.enums.AccountStatus.ACTIVE)) {
+            throw new IllegalArgumentException("Product not found");
+        }
         return ProductResponse.from(product);
     }
 

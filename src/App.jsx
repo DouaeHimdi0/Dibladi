@@ -24,6 +24,8 @@ const PlaceholderPage = lazy(() => import('./pages/PlaceholderPage'))
 const MyOrdersPage = lazy(() => import('./pages/MyOrdersPage'))
 const SignupPage = lazy(() => import('./pages/SignupPage'))
 const LoginPage = lazy(() => import('./pages/LoginPage'))
+const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'))
+const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'))
 const SellerSignupPage = lazy(() => import('./pages/vendeur/SellerSignupPage'))
 const SellerDashboardPage = lazy(() => import('./pages/vendeur/SellerDashboardPage'))
 const AddProductPage = lazy(() => import('./pages/vendeur/AddProductPage'))
@@ -48,6 +50,8 @@ const hiddenHeaderPaths = new Set([
   '/admin/categories',
   '/admin/demandes',
   '/connexion',
+  '/forgot-password',
+  '/reset-password',
   '/inscription',
   '/vendeur/inscription',
   '/vendeur/dashboard',
@@ -92,6 +96,8 @@ function App() {
         <Route path="/marque/:slug" element={<BrandPage />} />
         <Route path="/produit/:id" element={<ProductPage />} />
         <Route path="/connexion" element={<LoginPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/inscription" element={<SignupPage />} />
         <Route path="/panier" element={<CartPage />} />
         <Route path="/commande" element={<CheckoutPage />} />

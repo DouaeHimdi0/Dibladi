@@ -8,6 +8,7 @@ import com.dibladi.dibladibackend.entity.Client;
 import com.dibladi.dibladibackend.entity.User;
 import com.dibladi.dibladibackend.entity.VendorRequest;
 import com.dibladi.dibladibackend.enums.UserRole;
+import com.dibladi.dibladibackend.enums.AccountStatus;
 import com.dibladi.dibladibackend.enums.VendorRequestStatus;
 import com.dibladi.dibladibackend.repository.ClientRepository;
 import com.dibladi.dibladibackend.repository.UserRepository;
@@ -15,6 +16,8 @@ import com.dibladi.dibladibackend.repository.VendorRequestRepository;
 import com.dibladi.dibladibackend.security.JwtService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -28,10 +31,14 @@ public class UserService {
     private final JwtService jwtService;
 
     public AuthResponse authenticate(AuthRequest request) {
-        User user = userRepository.findByEmail(request.getEmail())
+        User user = userRepository.findByEmailIgnoreCase(request.getEmail().trim())
                 .orElseThrow(() -> new IllegalArgumentException("Invalid credentials"));
 
-        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+        if (user.getStatus() != AccountStatus.ACTIVE) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, accountStatusMessage(user.getStatus()));
+        }
+
+        if (user.getPassword() == null || !passwordEncoder.matches(request.getPassword(), user.getPassword())) {
             throw new IllegalArgumentException("Invalid credentials");
         }
 
@@ -41,6 +48,12 @@ public class UserService {
                 .email(user.getEmail())
                 .role(user.getRole().name())
                 .build();
+    }
+
+    private String accountStatusMessage(AccountStatus status) {
+        return status == AccountStatus.DELETED
+                ? "Ce compte a été supprimé."
+                : "Votre compte a été suspendu. Contactez le support.";
     }
 
     public String registerClient(ClientRegisterRequest dto) {

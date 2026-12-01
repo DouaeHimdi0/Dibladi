@@ -18,7 +18,10 @@ public record VendorResponse(
         Double sellerRating,
         String bankAccountHolderName,
         String bankName,
-        String bankRib
+        String bankRib,
+        Long userId,
+        String status,
+        String statusReason
 ) {
     public static VendorResponse from(Vendor vendor) {
         return from(vendor, 0L, 0L, 0L, 0.0);
@@ -45,8 +48,11 @@ public record VendorResponse(
                 sellerRating != null ? sellerRating : 0.0,
                 vendor.getBankAccountHolderName(),
                 vendor.getBankName(),
-                vendor.getBankRib()
+                vendor.getBankRib(),
+                vendor.getUser() != null ? vendor.getUser().getId() : null,
+                vendor.getUser() != null && vendor.getUser().getStatus() != null
+                        ? vendor.getUser().getStatus().name() : null,
+                vendor.getUser() != null ? vendor.getUser().getStatusReason() : null
         );
     }
 }
-

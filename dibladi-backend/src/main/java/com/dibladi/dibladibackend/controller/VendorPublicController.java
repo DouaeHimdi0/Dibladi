@@ -24,6 +24,8 @@ public class VendorPublicController {
     public ResponseEntity<List<PublicVendorResponse>> getApprovedVendors() {
         List<PublicVendorResponse> vendors = vendorRepository.findAll().stream()
                 .filter(Vendor::getIsApproved)
+                .filter(v -> v.getUser() != null && v.getUser().getStatus()
+                        == com.dibladi.dibladibackend.enums.AccountStatus.ACTIVE)
                 .map(v -> {
                     var reviews = reviewRepository.findByProductVendorIdOrderByCreatedAtDesc(v.getId());
                     double avg = reviews.stream().mapToInt(r -> r.getRating() == null ? 0 : r.getRating()).average().orElse(0.0);

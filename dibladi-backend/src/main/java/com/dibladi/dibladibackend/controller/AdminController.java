@@ -2,6 +2,7 @@ package com.dibladi.dibladibackend.controller;
 
 import com.dibladi.dibladibackend.dto.CategoryResponse;
 import com.dibladi.dibladibackend.dto.VendorResponse;
+import com.dibladi.dibladibackend.dto.SuspendUserRequest;
 import com.dibladi.dibladibackend.dto.request.CategoryRequest;
 import com.dibladi.dibladibackend.dto.response.DeliveryResponse;
 import com.dibladi.dibladibackend.dto.response.OrderResponse;
@@ -9,6 +10,7 @@ import com.dibladi.dibladibackend.entity.Delivery;
 import com.dibladi.dibladibackend.entity.VendorRequest;
 import com.dibladi.dibladibackend.enums.DeliveryStatus;
 import com.dibladi.dibladibackend.service.AdminService;
+import com.dibladi.dibladibackend.service.AdminUserManagementService;
 import com.dibladi.dibladibackend.service.CategoryService;
 import com.dibladi.dibladibackend.service.ParentCategoryService;
 import com.dibladi.dibladibackend.dto.response.ParentCategoryResponse;
@@ -19,6 +21,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.Authentication;
 
 import jakarta.validation.Valid;
 import java.util.List;
@@ -33,6 +36,7 @@ public class AdminController {
     private final AdminService adminService;
     private final CategoryService categoryService;
     private final ParentCategoryService parentCategoryService;
+    private final AdminUserManagementService adminUserManagementService;
 
     @GetMapping("/dashboard")
     public ResponseEntity<?> getDashboard() {
@@ -47,6 +51,24 @@ public class AdminController {
     @GetMapping("/clients")
     public ResponseEntity<List<com.dibladi.dibladibackend.dto.response.ClientSummaryResponse>> getClients() {
         return ResponseEntity.ok(adminService.getClients());
+    }
+
+    @PatchMapping("/users/{id}/suspend")
+    public ResponseEntity<Map<String, String>> suspendUser(
+            @PathVariable Long id,
+            @RequestBody SuspendUserRequest request,
+            Authentication authentication) {
+        return ResponseEntity.ok(adminUserManagementService.suspend(id, authentication.getName(), request.getReason()));
+    }
+
+    @PatchMapping("/users/{id}/reactivate")
+    public ResponseEntity<Map<String, String>> reactivateUser(@PathVariable Long id) {
+        return ResponseEntity.ok(adminUserManagementService.reactivate(id));
+    }
+
+    @DeleteMapping("/users/{id}")
+    public ResponseEntity<Map<String, String>> deleteUser(@PathVariable Long id, Authentication authentication) {
+        return ResponseEntity.ok(adminUserManagementService.delete(id, authentication.getName()));
     }
 
     @GetMapping("/orders")

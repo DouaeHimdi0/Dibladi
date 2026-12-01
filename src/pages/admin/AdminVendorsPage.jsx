@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { fetchAdminVendors, updateAdminVendorScore } from '../../utils/api'
+import AdminUserStatusActions, { AccountStatusBadge } from '../../components/admin/AdminUserStatusActions'
 
 function ApprovalBadge({ approved }) {
   return (
@@ -68,6 +69,7 @@ function AdminVendorsPage() {
               <th className="py-2 px-3 text-center">Commandes totales</th>
               <th className="py-2 px-3 text-center">Commandes 48h</th>
               <th className="py-2 px-3 text-right">Score</th>
+              <th className="py-2 px-3">Actions compte</th>
             </tr>
           </thead>
           <tbody>
@@ -87,7 +89,12 @@ function AdminVendorsPage() {
                     <span className="italic text-gray-400">Non renseigné</span>
                   )}
                 </td>
-                <td className="py-3 px-3"><ApprovalBadge approved={Boolean(v.approved)} /></td>
+                <td className="py-3 px-3">
+                  <div className="space-y-2" title={v.statusReason || undefined}>
+                    <ApprovalBadge approved={Boolean(v.approved)} />
+                    <AccountStatusBadge status={v.status} />
+                  </div>
+                </td>
                 <td className="py-3 px-3 text-center font-bold">{v.activeProductsCount ?? 0}</td>
                 <td className="py-3 px-3 text-center font-bold">{v.totalOrdersCount ?? 0}</td>
                 <td className="py-3 px-3 text-center font-bold text-red-main">{v.last48hOrdersCount ?? 0}</td>
@@ -116,6 +123,14 @@ function AdminVendorsPage() {
                       Sauvegarder
                     </button>
                   </div>
+                </td>
+                <td className="py-3 px-3">
+                  <AdminUserStatusActions
+                    userId={v.userId}
+                    status={v.status}
+                    onStatusChanged={(status) => setVendors((current) => current.map((item) =>
+                      item.id === v.id ? { ...item, status, statusReason: null } : item))}
+                  />
                 </td>
               </tr>
             ))}
