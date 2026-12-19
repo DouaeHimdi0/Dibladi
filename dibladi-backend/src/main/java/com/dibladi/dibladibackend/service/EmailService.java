@@ -30,16 +30,15 @@ public class EmailService {
     @Value("${app.frontend-url}")
     private String frontendUrl;
 
-    // -------------------------------------------------------------------------
-    // Approbation vendeur — envoi des identifiants de connexion
-    // -------------------------------------------------------------------------
+    @Value("${app.mail.support}")
+    private String supportEmail;
 
-    /**
-     * Envoie un email d'approbation au vendeur après validation de sa demande.
-     *
-     * @param to        email du vendeur
-     * @param firstName prénom du vendeur
-     */
+    @Value("${app.mail.logo-url}")
+    private String logoUrl;
+
+    @Value("${app.password-reset.token-validity-minutes}")
+    private long tokenValidityMinutes;
+
     @Async
     public void sendVendorApprovalEmail(String to, String firstName) {
         String subject = "🎉 Bienvenue sur DiblaDi — Votre compte vendeur est activé !";
@@ -47,16 +46,6 @@ public class EmailService {
         sendHtmlEmail(to, subject, html);
     }
 
-    // -------------------------------------------------------------------------
-    // Refus vendeur — notification simple et respectueuse
-    // -------------------------------------------------------------------------
-
-    /**
-     * Envoie un email de refus au vendeur.
-     *
-     * @param to        email du vendeur
-     * @param firstName prénom du vendeur
-     */
     @Async
     public void sendVendorRejectionEmail(String to, String firstName) {
         String subject = "Votre demande sur DiblaDi — Mise à jour";
@@ -66,7 +55,7 @@ public class EmailService {
 
     @Async
     public void sendPasswordResetEmail(String to, String token) {
-        String link = "https://dibladi.com/reset-password?token="
+        String link = frontendBaseUrl() + "/reset-password?token="
                 + URLEncoder.encode(token, StandardCharsets.UTF_8);
         sendHtmlEmail(to, "Réinitialisation de votre mot de passe DiblaDi",
                 buildPasswordResetHtml(link));
@@ -90,10 +79,6 @@ public class EmailService {
                 buildAccountNoticeHtml(heading, message, suspended ? reason : null));
     }
 
-    // -------------------------------------------------------------------------
-    // Helpers internes
-    // -------------------------------------------------------------------------
-
     private void sendHtmlEmail(String to, String subject, String html) {
         try {
             MimeMessage message = mailSender.createMimeMessage();
@@ -105,155 +90,172 @@ public class EmailService {
             mailSender.send(message);
             log.info("[EmailService] Email envoyé à {} — sujet : {}", to, subject);
         } catch (MessagingException e) {
-            // On log l'erreur mais on ne bloque pas le flux métier
             log.error("[EmailService] Échec d'envoi à {} : {}", to, e.getMessage());
         }
     }
 
     private String buildApprovalHtml(String firstName, String email) {
-        return """
-            <!DOCTYPE html>
-            <html lang="fr">
-            <head>
-              <meta charset="UTF-8"/>
-              <style>
-                body { font-family: Arial, sans-serif; background: #f5f5f5; margin: 0; padding: 0; }
-                .container { max-width: 580px; margin: 30px auto; background: #ffffff;
-                             border-radius: 10px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
-                .header { background: linear-gradient(135deg, #2D6A4F, #52B788);
-                          padding: 36px 30px; text-align: center; }
-                .header h1 { color: #ffffff; margin: 0; font-size: 24px; }
-                .header p  { color: #d8f3dc; margin: 8px 0 0; font-size: 14px; }
-                .body   { padding: 32px 30px; color: #333; }
-                .body h2 { color: #2D6A4F; font-size: 18px; margin-top: 0; }
-                .credentials { background: #f0fdf4; border-left: 4px solid #52B788;
-                               border-radius: 6px; padding: 16px 20px; margin: 20px 0; }
-                .credentials p { margin: 6px 0; font-size: 14px; }
-                .credentials strong { color: #1b4332; }
-                .cta { display: inline-block; background: #52B788; color: #ffffff !important;
-                       padding: 12px 28px; border-radius: 6px; text-decoration: none;
-                       font-weight: bold; font-size: 15px; margin: 20px 0; }
-                .warning { font-size: 12px; color: #888; margin-top: 24px; }
-                .footer { background: #f9f9f9; padding: 16px 30px; text-align: center;
-                          font-size: 12px; color: #aaa; border-top: 1px solid #eee; }
-              </style>
-            </head>
-            <body>
-              <div class="container">
-                <div class="header">
-                  <h1>🎉 Bienvenue sur DiblaDi !</h1>
-                  <p>La marketplace du made-in-Morocco</p>
-                </div>
-                <div class="body">
-                  <h2>Bonjour %s,</h2>
-                  <p>Nous avons le plaisir de vous informer que votre demande d'inscription en tant que vendeur sur <strong>DiblaDi</strong> a été <strong>approuvée</strong> !</p>
-                  <p>Votre compte est maintenant actif. Vous pouvez vous connecter avec votre email et le mot de passe choisi lors de votre inscription.</p>
-                  <div class="credentials">
-                    <p>📧 <strong>Email :</strong> %s</p>
-                  </div>
-                  <a href="%s/login" class="cta">Se connecter à mon espace vendeur</a>
-                  <p>Nous vous recommandons de changer votre mot de passe via votre espace vendeur si nécessaire.</p>
-                  <p class="warning">⚠️ Si vous n'êtes pas à l'origine de cette demande, ignorez cet email et contactez notre support.</p>
-                </div>
-                <div class="footer">
-                  &copy; 2026 DiblaDi — La marketplace du made-in-Morocco<br/>
-                  Cet email est automatique, merci de ne pas y répondre.
-                </div>
-              </div>
-            </body>
-            </html>
-            """.formatted(firstName, email, frontendUrl);
+        String content = """
+            <h1 style="margin:0 0 20px;font-family:Arial,sans-serif;font-size:24px;line-height:1.3;color:#222222;">
+              🎉 Bienvenue sur DiblaDi !
+            </h1>
+            <p style="margin:0 0 16px;font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#333333;">
+              La marketplace du made-in-Morocco
+            </p>
+            <h2 style="margin:24px 0 12px;font-family:Arial,sans-serif;font-size:18px;color:#222222;">Bonjour %s,</h2>
+            <p style="margin:0 0 16px;font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#333333;">
+              Nous avons le plaisir de vous informer que votre demande d'inscription en tant que vendeur sur
+              <strong>DiblaDi</strong> a été <strong>approuvée</strong> !
+            </p>
+            <p style="margin:0 0 16px;font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#333333;">
+              Votre compte est maintenant actif. Vous pouvez vous connecter avec votre email et le mot de passe choisi lors de votre inscription.
+            </p>
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:20px 0;background-color:#f7f7f7;border-left:4px solid #b30808;">
+              <tr><td style="padding:14px 18px;font-family:Arial,sans-serif;font-size:14px;line-height:1.6;color:#333333;">
+                📧 <strong>Email :</strong> %s
+              </td></tr>
+            </table>
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:22px 0;">
+              <tr><td bgcolor="#b30808" style="border-radius:5px;text-align:center;">
+                <a href="%s/login" style="display:inline-block;padding:13px 24px;font-family:Arial,sans-serif;font-size:15px;font-weight:bold;color:#ffffff;text-decoration:none;">
+                  Se connecter à mon espace vendeur
+                </a>
+              </td></tr>
+            </table>
+            <p style="margin:0 0 16px;font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#333333;">
+              Nous vous recommandons de changer votre mot de passe via votre espace vendeur si nécessaire.
+            </p>
+            <p style="margin:24px 0 0;font-family:Arial,sans-serif;font-size:12px;line-height:1.6;color:#777777;">
+              ⚠️ Si vous n'êtes pas à l'origine de cette demande, ignorez cet email et contactez notre support.
+            </p>
+            """.formatted(escapeHtml(firstName), escapeHtml(email), frontendBaseUrl());
+        return buildEmailTemplate("", content,
+                "&copy; 2026 DiblaDi — La marketplace du made-in-Morocco<br/>"
+                        + "Cet email est automatique, merci de ne pas y répondre.");
     }
 
     private String buildRejectionHtml(String firstName) {
-        return """
-            <!DOCTYPE html>
-            <html lang="fr">
-            <head>
-              <meta charset="UTF-8"/>
-              <style>
-                body { font-family: Arial, sans-serif; background: #f5f5f5; margin: 0; padding: 0; }
-                .container { max-width: 580px; margin: 30px auto; background: #ffffff;
-                             border-radius: 10px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
-                .header { background: linear-gradient(135deg, #4a4a4a, #777);
-                          padding: 36px 30px; text-align: center; }
-                .header h1 { color: #ffffff; margin: 0; font-size: 22px; }
-                .body { padding: 32px 30px; color: #333; }
-                .body h2 { color: #444; font-size: 18px; margin-top: 0; }
-                .footer { background: #f9f9f9; padding: 16px 30px; text-align: center;
-                          font-size: 12px; color: #aaa; border-top: 1px solid #eee; }
-              </style>
-            </head>
-            <body>
-              <div class="container">
-                <div class="header">
-                  <h1>Votre demande DiblaDi</h1>
-                </div>
-                <div class="body">
-                  <h2>Bonjour %s,</h2>
-                  <p>Nous vous remercions d'avoir manifesté votre intérêt pour rejoindre la communauté DiblaDi.</p>
-                  <p>Après examen de votre dossier, nous sommes dans l'impossibilité de donner suite à votre demande d'inscription en tant que vendeur pour le moment.</p>
-                  <p>Nous vous souhaitons bonne continuation et restons à votre disposition si vous avez des questions via notre support.</p>
-                  <p>Cordialement,<br/><strong>L'équipe DiblaDi</strong></p>
-                </div>
-                <div class="footer">
-                  &copy; 2026 DiblaDi — La marketplace du made-in-Morocco<br/>
-                  Cet email est automatique, merci de ne pas y répondre.
-                </div>
-              </div>
-            </body>
-            </html>
-            """.formatted(firstName);
+        String content = """
+            <h1 style="margin:0 0 20px;font-family:Arial,sans-serif;font-size:24px;line-height:1.3;color:#222222;">
+              Votre demande DiblaDi
+            </h1>
+            <h2 style="margin:0 0 12px;font-family:Arial,sans-serif;font-size:18px;color:#222222;">Bonjour %s,</h2>
+            <p style="margin:0 0 16px;font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#333333;">
+              Nous vous remercions d'avoir manifesté votre intérêt pour rejoindre la communauté DiblaDi.
+            </p>
+            <p style="margin:0 0 16px;font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#333333;">
+              Après examen de votre dossier, nous sommes dans l'impossibilité de donner suite à votre demande d'inscription en tant que vendeur pour le moment.
+            </p>
+            <p style="margin:0 0 16px;font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#333333;">
+              Nous vous souhaitons bonne continuation et restons à votre disposition si vous avez des questions via notre support.
+            </p>
+            <p style="margin:0;font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#333333;">
+              Cordialement,<br/><strong>L'équipe DiblaDi</strong>
+            </p>
+            """.formatted(escapeHtml(firstName));
+        return buildEmailTemplate("", content,
+                "&copy; 2026 DiblaDi — La marketplace du made-in-Morocco<br/>"
+                        + "Cet email est automatique, merci de ne pas y répondre.");
     }
 
     private String buildPasswordResetHtml(String link) {
-        return """
-            <!DOCTYPE html>
-            <html lang="fr">
-            <head><meta charset="UTF-8"/><style>
-              body { font-family: Arial, sans-serif; background: #f5f5f5; margin: 0; padding: 0; }
-              .container { max-width: 580px; margin: 30px auto; background: #fff; border-radius: 10px; overflow: hidden; }
-              .header { background: #c62828; padding: 30px; text-align: center; color: #fff; }
-              .body { padding: 32px 30px; color: #333; line-height: 1.6; }
-              .cta { display: inline-block; background: #c62828; color: #fff !important; padding: 12px 24px; border-radius: 6px; text-decoration: none; font-weight: bold; }
-              .footer { background: #f9f9f9; padding: 16px 30px; text-align: center; font-size: 12px; color: #888; }
-            </style></head>
-            <body><div class="container">
-              <div class="header"><h1>Réinitialisation du mot de passe</h1></div>
-              <div class="body">
-                <p>Bonjour,</p>
-                <p>Une demande de réinitialisation du mot de passe de votre compte DiblaDi a été effectuée.</p>
-                <p><a href="%s" class="cta">Choisir un nouveau mot de passe</a></p>
-                <p>Ce lien est valable pendant 30 minutes et ne peut être utilisé qu’une seule fois.</p>
-                <p>Si vous n’êtes pas à l’origine de cette demande, ignorez cet e-mail.</p>
-              </div>
-              <div class="footer">&copy; 2026 DiblaDi — Cet e-mail est automatique.</div>
-            </div></body></html>
-            """.formatted(link);
+        String safeLink = escapeHtml(link);
+        String safeSupportEmail = escapeHtml(supportEmail);
+        String content = """
+            <h1 style="margin:0 0 18px;font-family:Arial,sans-serif;font-size:24px;line-height:1.3;color:#222222;">
+              Réinitialisation de votre mot de passe
+            </h1>
+            <p style="margin:0 0 22px;font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#333333;">
+              Nous avons reçu une demande de réinitialisation du mot de passe associé à votre compte DiblaDi.
+              Cliquez sur le bouton ci-dessous pour choisir un nouveau mot de passe et retrouver l'accès à votre compte.
+            </p>
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto 20px;">
+              <tr><td bgcolor="#b30808" style="border-radius:5px;text-align:center;">
+                <a href="%s" style="display:inline-block;padding:14px 26px;font-family:Arial,sans-serif;font-size:15px;font-weight:bold;color:#ffffff;text-decoration:none;">
+                  Choisir un nouveau mot de passe
+                </a>
+              </td></tr>
+            </table>
+            <p style="margin:0 0 18px;font-family:Arial,sans-serif;font-size:13px;line-height:1.6;color:#555555;text-align:center;">
+              Ce lien est valable %d minutes et ne peut être utilisé qu'une seule fois.
+            </p>
+            <p style="margin:0 0 8px;font-family:Arial,sans-serif;font-size:14px;line-height:1.6;color:#333333;">
+              Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :
+            </p>
+            <p style="margin:0 0 24px;font-family:Arial,sans-serif;font-size:13px;line-height:1.6;word-break:break-all;">
+              <a href="%s" style="color:#b30808;text-decoration:underline;">%s</a>
+            </p>
+            <table role="presentation" width="100%%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px;background-color:#fff8f8;border:1px solid #f0cccc;">
+              <tr><td style="padding:16px;font-family:Arial,sans-serif;font-size:13px;line-height:1.7;color:#333333;">
+                <strong style="color:#b30808;">Important pour votre sécurité</strong><br/>
+                Vous n'êtes pas à l'origine de cette demande ? Ignorez cet e-mail, votre mot de passe reste inchangé.
+                Ne transmettez jamais ce lien. DiblaDi ne vous demandera jamais votre mot de passe.
+              </td></tr>
+            </table>
+            <p style="margin:0;font-family:Arial,sans-serif;font-size:13px;line-height:1.6;color:#555555;">
+              Si le problème persiste, contactez-nous à
+              <a href="mailto:%s" style="color:#b30808;text-decoration:underline;">%s</a>
+            </p>
+            """.formatted(safeLink, tokenValidityMinutes, safeLink, safeLink, safeSupportEmail, safeSupportEmail);
+        String preheader = "Réinitialisez votre mot de passe DiblaDi. Ce lien est valable "
+                + tokenValidityMinutes + " minutes.";
+        return buildEmailTemplate(preheader, content,
+                "&copy; 2026 DiblaDi — Cet e-mail est automatique, merci de ne pas y répondre.");
     }
 
     private String buildAccountNoticeHtml(String heading, String message, String reason) {
         String reasonBlock = reason == null || reason.isBlank()
                 ? ""
-                : "<p><strong>Motif :</strong> " + escapeHtml(reason) + "</p>";
+                : "<p style=\"margin:0 0 16px;font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#333333;\"><strong>Motif :</strong> "
+                        + escapeHtml(reason) + "</p>";
+        String content = """
+            <h1 style="margin:0 0 20px;font-family:Arial,sans-serif;font-size:24px;line-height:1.3;color:#222222;">%s</h1>
+            <p style="margin:0 0 16px;font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#333333;">Bonjour,</p>
+            <p style="margin:0 0 16px;font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#333333;">%s</p>
+            %s
+            <p style="margin:0;font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#333333;">
+              Pour toute question, contactez le support DiblaDi.
+            </p>
+            """.formatted(escapeHtml(heading), escapeHtml(message), reasonBlock);
+        return buildEmailTemplate("", content,
+                "&copy; 2026 DiblaDi — Cet e-mail est automatique.");
+    }
+
+    private String buildEmailTemplate(String preheader, String content, String footer) {
         return """
             <!DOCTYPE html>
             <html lang="fr">
-            <head><meta charset="UTF-8"/><style>
-              body { font-family: Arial, sans-serif; background: #f5f5f5; margin: 0; padding: 0; }
-              .container { max-width: 580px; margin: 30px auto; background: #fff; border-radius: 10px; overflow: hidden; }
-              .header { background: #c62828; padding: 30px; text-align: center; color: #fff; }
-              .body { padding: 32px 30px; color: #333; line-height: 1.6; }
-              .footer { background: #f9f9f9; padding: 16px 30px; text-align: center; font-size: 12px; color: #888; }
-            </style></head>
-            <body><div class="container">
-              <div class="header"><h1>%s</h1></div>
-              <div class="body"><p>Bonjour,</p><p>%s</p>%s
-                <p>Pour toute question, contactez le support DiblaDi.</p>
+            <head>
+              <meta charset="UTF-8"/>
+              <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+              <title>DiblaDi</title>
+            </head>
+            <body style="margin:0;padding:0;background-color:#f4f4f4;">
+              <div style="display:none;font-size:1px;color:#f4f4f4;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">
+                %s
               </div>
-              <div class="footer">&copy; 2026 DiblaDi — Cet e-mail est automatique.</div>
-            </div></body></html>
-            """.formatted(escapeHtml(heading), escapeHtml(message), reasonBlock);
+              <table role="presentation" width="100%%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f4f4f4;">
+                <tr><td align="center" style="padding:24px 12px;">
+                  <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%%;max-width:600px;background-color:#ffffff;">
+                    <tr><td align="center" style="padding:24px 20px 18px;background-color:#ffffff;border-bottom:3px solid #b30808;">
+                      <img src="%s" width="140" alt="DiblaDi" style="display:block;width:140px;max-width:140px;height:auto;border:0;outline:none;text-decoration:none;"/>
+                    </td></tr>
+                    <tr><td style="padding:30px 28px;font-family:Arial,sans-serif;color:#333333;">
+                      %s
+                    </td></tr>
+                    <tr><td align="center" style="padding:18px 24px;background-color:#f8f8f8;border-top:1px solid #eeeeee;font-family:Arial,sans-serif;font-size:12px;line-height:1.6;color:#888888;">
+                      %s
+                    </td></tr>
+                  </table>
+                </td></tr>
+              </table>
+            </body>
+            </html>
+            """.formatted(escapeHtml(preheader), escapeHtml(logoUrl), content, footer);
+    }
+
+    private String frontendBaseUrl() {
+        return frontendUrl.replaceAll("/+$", "");
     }
 
     private String escapeHtml(String value) {

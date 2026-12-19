@@ -298,6 +298,7 @@ function Header() {
   useEffect(() => {
     function handleKeyDown(event) {
       if (event.key === 'Escape') {
+        setIsLanguageOpen(false)
         setShowResults(false)
         setOpenCategoryId(null)
         setMobileMenuOpen(false)
@@ -368,8 +369,8 @@ function Header() {
   }, [location.pathname])
 
   return (
-    <header ref={headerRef} className="sticky top-0 z-50 isolate w-full overflow-visible bg-white">
-      <div className="relative z-10 w-full overflow-visible border-b border-gray-border bg-white">
+    <header ref={headerRef} className="sticky top-0 z-[70] isolate w-full overflow-visible bg-white">
+      <div className="relative z-30 w-full overflow-visible border-b border-gray-border bg-white">
         <div className="mx-auto flex min-h-[60px] w-full max-w-screen-xl min-w-0 flex-nowrap items-center gap-1.5 px-3 sm:min-h-[72px] sm:gap-2 sm:px-4 lg:min-h-[76px] lg:gap-3">
           <BrandLogo className="min-w-0 shrink-0" imageClassName="!h-10 sm:!h-12 lg:!h-14" />
 
@@ -387,7 +388,7 @@ function Header() {
           />
 
           <div className="hidden min-w-0 shrink-0 items-center gap-2 lg:flex">
-              <div className="relative" ref={languageRef} style={{ zIndex: 9999 }}>
+              <div className="relative" ref={languageRef}>
                 <button
                   type="button"
                   onClick={() => setIsLanguageOpen((open) => !open)}
@@ -407,7 +408,7 @@ function Header() {
 
                 {isLanguageOpen && (
                   <div
-                    className="language-dropdown absolute right-0 top-full mt-2 min-w-[180px] rounded-[10px] border bg-white overflow-hidden"
+                    className="language-dropdown absolute right-0 top-full z-[60] mt-2 w-max min-w-[180px] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-[10px] border bg-white"
                     style={{ borderColor: '#E0E0E0', boxShadow: '0 8px 24px rgba(0,0,0,0.12)' }}
                     onClick={(e) => e.stopPropagation()}
                   >
@@ -426,6 +427,7 @@ function Header() {
                               handleLanguageChange(option.code.toLowerCase())
                             }
                           }}
+                          dir={option.code === 'AR' ? 'rtl' : 'ltr'}
                           className={`flex min-h-11 items-center gap-2 px-4 py-3 transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-main ${
                             active ? 'bg-[#FFF0F0] text-red-main' : 'text-[#1A1A1A] hover:bg-[#FFF0F0] hover:text-red-main'
                           }`}

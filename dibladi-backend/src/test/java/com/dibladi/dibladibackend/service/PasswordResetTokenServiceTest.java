@@ -30,7 +30,7 @@ class PasswordResetTokenServiceTest {
         LocalDateTime now = LocalDateTime.now();
         PasswordResetToken token = PasswordResetToken.builder()
                 .tokenHash(hash)
-                .expiresAt(now.plusMinutes(30))
+                .expiresAt(now.plusMinutes(60))
                 .build();
 
         assertEquals(64, hash.length());
@@ -40,7 +40,7 @@ class PasswordResetTokenServiceTest {
         token.setExpiresAt(now);
         assertFalse(tokenService.isValid(token, now));
 
-        token.setExpiresAt(now.plusMinutes(30));
+        token.setExpiresAt(now.plusMinutes(60));
         token.setUsedAt(now);
         assertFalse(tokenService.isValid(token, now));
         assertFalse(tokenService.isValid(null, now));

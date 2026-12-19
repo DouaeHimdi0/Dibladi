@@ -10,6 +10,7 @@ import com.dibladi.dibladibackend.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,6 +36,9 @@ public class PasswordResetService {
     private final PasswordResetTokenService tokenService;
     private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
+
+    @Value("${app.password-reset.token-validity-minutes}")
+    private long tokenValidityMinutes;
 
     @Transactional
     public void requestReset(String email, String ipAddress) {
@@ -69,7 +73,7 @@ public class PasswordResetService {
         PasswordResetToken token = PasswordResetToken.builder()
                 .user(user)
                 .tokenHash(tokenService.hashToken(rawToken))
-                .expiresAt(now.plusMinutes(30))
+                .expiresAt(now.plusMinutes(tokenValidityMinutes))
                 .build();
         tokenRepository.save(token);
         emailService.sendPasswordResetEmail(user.getEmail(), rawToken);
@@ -90,11 +94,14 @@ public class PasswordResetService {
         }
 
         validatePassword(newPassword);
-        User user = token.getUser();
-        user.setPassword(passwordEncoder.encode(newPassword));
-        userRepository.save(user);
-        token.setUsedAt(now);
-        tokenRepository.save(token);
+        if (tokenRepository.markUsedIfStillValid(token.getId(), now) != 1) {
+            throw new IllegalArgumentException("Le lien de réinitialisation est invalide ou expiré.");
+        }
+        String encodedPassword = passwordEncoder.encode(newPassword);
+        if (userRepository.updatePasswordIfStatusMatches(
+                token.getUser().getId(), AccountStatus.ACTIVE, encodedPassword) != 1) {
+            throw new IllegalArgumentException("Le lien de réinitialisation est invalide ou expiré.");
+        }
     }
 
     private boolean incrementAndCheck(String scope, LocalDateTime now) {

@@ -99,7 +99,8 @@ function AdminDashboardPage() {
 
       <div className="bg-white rounded-lg shadow-sm p-4">
         <h2 className="font-semibold mb-3">Dernières commandes</h2>
-        <table className="w-full text-sm">
+        <div className="overflow-x-auto">
+        <table className="w-full min-w-[620px] text-sm">
           <thead>
             <tr className="text-left text-xs text-gray-500">
               <th className="pb-2">N° Commande</th>
@@ -124,6 +125,7 @@ function AdminDashboardPage() {
             ))}
           </tbody>
         </table>
+        </div>
       </div>
     </div>
   )

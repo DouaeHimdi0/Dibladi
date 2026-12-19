@@ -28,7 +28,7 @@ function AdminClientsPage() {
       {!loading && error && <p className="mb-4 text-sm text-gray-text">{error}</p>}
 
       <div className="overflow-x-auto rounded bg-white p-4 shadow-sm">
-        <table className="w-full text-sm">
+        <table className="w-full min-w-[850px] text-sm">
           <thead>
             <tr className="border-b text-left text-xs font-bold uppercase tracking-wider text-black-text">
               <th className="py-2 px-3">ID client</th>

@@ -12,9 +12,16 @@ import java.util.Optional;
 import jakarta.persistence.LockModeType;
 
 public interface PasswordResetTokenRepository extends JpaRepository<PasswordResetToken, Long> {
+    long countByUserId(Long userId);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<PasswordResetToken> findByTokenHashAndUsedAtIsNullAndExpiresAtAfter(
             String tokenHash, LocalDateTime now);
+
+    @Modifying
+    @Query("update PasswordResetToken token set token.usedAt = :usedAt "
+            + "where token.id = :tokenId and token.usedAt is null and token.expiresAt > :usedAt")
+    int markUsedIfStillValid(@Param("tokenId") Long tokenId, @Param("usedAt") LocalDateTime usedAt);
 
     @Modifying
     @Query("delete from PasswordResetToken token where token.user.id = :userId")

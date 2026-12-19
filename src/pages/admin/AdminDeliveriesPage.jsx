@@ -72,7 +72,8 @@ function AdminDeliveriesPage() {
             Aucune livraison n’est encore créée dans la base de données.
           </p>
         ) : (
-          <table className="w-full text-sm">
+          <div className="overflow-x-auto">
+          <table className="w-full min-w-[680px] text-sm">
             <thead>
               <tr className="text-left text-xs text-gray-500">
                 <th>N° Livraison</th>
@@ -103,6 +104,7 @@ function AdminDeliveriesPage() {
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </div>
     </div>

@@ -44,8 +44,8 @@ function CredentialsModal({ credentials, onClose }) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
-      <div className="w-full max-w-md rounded-lg bg-white p-6 shadow-lg">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 py-4">
+      <div className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-lg bg-white p-4 shadow-lg sm:p-6">
         <h2 className="text-lg font-bold text-[#1A1A1A]">Compte vendeur créé</h2>
         <p className="mt-2 text-sm text-gray-text">
           Le vendeur peut maintenant se connecter avec les informations fournies lors de sa demande.

@@ -27,6 +27,10 @@ cd dibladi-backend
 - `JWT_SECRET` : clé secrète pour signer les JWT
 - `MAIL_USERNAME` : compte SMTP d'envoi
 - `MAIL_PASSWORD` : mot de passe SMTP
+- `FRONTEND_URL` (optionnelle) : URL publique du frontend, utilisée dans les liens d'e-mail (par défaut `http://localhost:5173`)
+- `MAIL_SUPPORT` (optionnelle) : adresse de contact affichée dans les e-mails (par défaut `contact.dibladi@gmail.com`)
+- `MAIL_LOGO_URL` (optionnelle) : URL du logo utilisé dans les e-mails (locale en profil dev, publique par défaut)
+- `PASSWORD_RESET_TOKEN_VALIDITY_MINUTES` (optionnelle) : validité du lien de réinitialisation en minutes (60 par défaut)
 
 ## Architecture
 
@@ -88,7 +92,7 @@ cd dibladi-backend
 - BCrypt pour le hash des mots de passe
 - Spring Security pour protéger les routes
 - Statuts `ACTIVE`, `SUSPENDED` et `DELETED` vérifiés à la connexion et à chaque requête JWT
-- Jetons de réinitialisation à usage unique, stockés sous forme de hash et expirant après 30 minutes
+- Jetons de réinitialisation à usage unique, stockés sous forme de hash et expirant après 60 minutes
 - CORS autorisant `http://localhost:5173`
 
 ## Base de données
@@ -157,3 +161,4 @@ SELECT * FROM product_images;
 - Variables d'environnement sécurisées sur OVH
 - HTTPS via Cloudflare
 - SendGrid ou service SMTP professionnel
+- Configurer le serveur frontend pour servir `index.html` en repli des routes SPA (par exemple `try_files $uri /index.html;`), afin que `/reset-password` fonctionne lors d'un accès direct

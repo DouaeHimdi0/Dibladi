@@ -57,7 +57,7 @@ function AdminVendorsPage() {
       )}
 
       <div className="bg-white rounded shadow-sm p-4 mb-4 overflow-x-auto">
-        <table className="w-full text-sm">
+        <table className="w-full min-w-[1100px] text-sm">
           <thead>
             <tr className="text-left text-xs font-bold uppercase tracking-wider text-black-text border-b pb-2">
               <th className="py-2 px-3">ID Vendeur</th>

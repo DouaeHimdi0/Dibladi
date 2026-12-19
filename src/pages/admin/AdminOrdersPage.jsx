@@ -45,7 +45,7 @@ function AdminOrdersPage() {
       {loading && <p className="text-sm text-gray-text mb-4">Chargement...</p>}
       {!loading && error && <p className="text-sm text-gray-text mb-4">{error}</p>}
 
-      <div className="flex gap-2 mb-4">
+      <div className="mb-4 flex flex-wrap gap-2">
         {['Toutes','En cours','Livrées','Refusées'].map((t) => (
           <button key={t} onClick={() => setTab(t)} className={`px-3 py-1 rounded ${tab===t? 'bg-white text-[#FD3E3E]': 'bg-transparent'}`}>{t}</button>
         ))}
@@ -55,7 +55,8 @@ function AdminOrdersPage() {
         {filtered.length === 0 ? (
           <p className="text-sm text-gray-text">Aucune commande n’est encore enregistrée dans la base.</p>
         ) : (
-          <table className="w-full text-sm">
+          <div className="overflow-x-auto">
+          <table className="w-full min-w-[780px] text-sm">
             <thead>
               <tr className="text-left text-xs text-gray-500">
                 <th>N° Commande</th>
@@ -105,6 +106,7 @@ function AdminOrdersPage() {
               })}
             </tbody>
           </table>
+          </div>
         )}
 
         <div className="mt-4 font-bold text-[#FD3E3E]">Commission totale DiblaDi : {totalCommission.toFixed(2)} MAD</div>

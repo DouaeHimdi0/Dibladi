@@ -339,7 +339,8 @@ function AdminCategoriesPage() {
                   ))}
                 </div>
               </div>
-        <table className="w-full text-sm">
+        <div className="overflow-x-auto">
+        <table className="w-full min-w-[680px] text-sm">
           <thead>
             <tr className="text-left text-xs text-gray-500">
               <th>Photo</th>
@@ -384,6 +385,7 @@ function AdminCategoriesPage() {
             ))}
           </tbody>
         </table>
+        </div>
       </div>
     </div>
   )
